@@ -148,5 +148,96 @@
     "group": "체르니 Op.139 (100 Progressive Studies)",
     "level": 1,
     "order": 2
+  },
+  {
+    "file": "classics/mozart-k265-theme.musicxml",
+    "title": "모차르트 - 반짝반짝 작은 별 변주곡 주제 (K.265)",
+    "group": "명곡 (입문)",
+    "level": 1,
+    "order": 3
+  },
+  {
+    "file": "classics/bach-minuet-g.musicxml",
+    "title": "바흐(페촐트) - 미뉴에트 G장조 (BWV Anh.114)",
+    "group": "명곡 (입문)",
+    "level": 1,
+    "order": 3
+  },
+  {
+    "file": "classics/bach-minuet-gm.musicxml",
+    "title": "바흐(페촐트) - 미뉴에트 G단조 (BWV Anh.115)",
+    "group": "명곡 (입문)",
+    "level": 1,
+    "order": 3
+  },
+  {
+    "file": "classics/schumann-happy-farmer.musicxml",
+    "title": "슈만 - 즐거운 농부 (Op.68-10)",
+    "group": "명곡 (입문)",
+    "level": 1,
+    "order": 3
+  },
+  {
+    "file": "classics/schumann-wild-rider.musicxml",
+    "title": "슈만 - 용감한 기수 (Op.68-8)",
+    "group": "명곡 (입문)",
+    "level": 1,
+    "order": 3
+  },
+  {
+    "file": "classics/burgmuller-candeur.musicxml",
+    "title": "부르크뮐러 - 순진한 마음 (Op.100-1)",
+    "group": "명곡 (입문)",
+    "level": 1,
+    "order": 3
+  },
+  {
+    "file": "classics/burgmuller-arabesque.musicxml",
+    "title": "부르크뮐러 - 아라베스크 (Op.100-2)",
+    "group": "명곡 (입문)",
+    "level": 1,
+    "order": 3
+  },
+  {
+    "file": "classics/clementi-op36-1.musicxml",
+    "title": "클레멘티 - 소나티네 Op.36-1 1악장",
+    "group": "명곡 (초중급)",
+    "level": 2,
+    "order": 4
+  },
+  {
+    "file": "classics/beethoven-fur-elise.musicxml",
+    "title": "베토벤 - 엘리제를 위하여 (WoO 59)",
+    "group": "명곡 (초중급)",
+    "level": 2,
+    "order": 4
+  },
+  {
+    "file": "classics/bach-prelude-c.musicxml",
+    "title": "바흐 - 평균율 1권 프렐류드 C장조 (BWV 846)",
+    "group": "명곡 (초중급)",
+    "level": 2,
+    "order": 4
+  },
+  {
+    "file": "classics/satie-gymnopedie-1.musicxml",
+    "title": "사티 - 짐노페디 1번",
+    "group": "명곡 (초중급)",
+    "level": 2,
+    "order": 4
+  },
+  {
+    "file": "classics/chopin-prelude-4.musicxml",
+    "title": "쇼팽 - 전주곡 Op.28-4 (E단조)",
+    "group": "명곡 (초중급)",
+    "level": 2,
+    "order": 4
+  },
+  {
+    "file": "classics/mozart-k545-1.musicxml",
+    "title": "모차르트 - 소나타 K.545 1악장",
+    "group": "명곡 (초중급)",
+    "level": 2,
+    "order": 4
   }
 ]

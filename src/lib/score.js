@@ -45,6 +45,8 @@ export function notesAtCursor(osmd, hands) {
   const notes = osmd.cursor.NotesUnderCursor() || [];
   for (const n of notes) {
     if (n.isRest() || n.halfTone == null) continue;
+    // 꾸밈음은 OSMD가 본음과 같은 자리로 주므로 빼기 (화음처럼 동시에 누르라고 하면 안 됨)
+    if (n.ParentVoiceEntry?.IsGrace) continue;
     const staff = staffOf(n);
     if (!refByStaff.has(staff)) refByStaff.set(staff, n);
     if (isTieContinuation(n)) continue;
