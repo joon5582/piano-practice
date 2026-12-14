@@ -1,0 +1,152 @@
+[
+  {
+    "file": "ode-to-joy.musicxml",
+    "title": "환희의 송가 (쉬운 편곡)",
+    "level": 1
+  },
+  {
+    "file": "c-major-scale.musicxml",
+    "title": "C장조 스케일 (양손)",
+    "level": 1
+  },
+  {
+    "file": "czerny599/no01.musicxml",
+    "title": "No.1",
+    "group": "체르니 100 (Op.599)",
+    "level": 1,
+    "order": 1
+  },
+  {
+    "file": "czerny599/no02.musicxml",
+    "title": "No.2",
+    "group": "체르니 100 (Op.599)",
+    "level": 1,
+    "order": 1
+  },
+  {
+    "file": "czerny599/no03.musicxml",
+    "title": "No.3",
+    "group": "체르니 100 (Op.599)",
+    "level": 1,
+    "order": 1
+  },
+  {
+    "file": "czerny599/no04.musicxml",
+    "title": "No.4",
+    "group": "체르니 100 (Op.599)",
+    "level": 1,
+    "order": 1
+  },
+  {
+    "file": "czerny599/no05.musicxml",
+    "title": "No.5",
+    "group": "체르니 100 (Op.599)",
+    "level": 1,
+    "order": 1
+  },
+  {
+    "file": "czerny599/no06.musicxml",
+    "title": "No.6",
+    "group": "체르니 100 (Op.599)",
+    "level": 1,
+    "order": 1
+  },
+  {
+    "file": "czerny599/no07.musicxml",
+    "title": "No.7",
+    "group": "체르니 100 (Op.599)",
+    "level": 1,
+    "order": 1
+  },
+  {
+    "file": "czerny599/no08.musicxml",
+    "title": "No.8",
+    "group": "체르니 100 (Op.599)",
+    "level": 1,
+    "order": 1
+  },
+  {
+    "file": "czerny599/no09.musicxml",
+    "title": "No.9",
+    "group": "체르니 100 (Op.599)",
+    "level": 1,
+    "order": 1
+  },
+  {
+    "file": "czerny599/no10.musicxml",
+    "title": "No.10",
+    "group": "체르니 100 (Op.599)",
+    "level": 1,
+    "order": 1
+  },
+  {
+    "file": "czerny139/no01.musicxml",
+    "title": "No.1 (Moderato)",
+    "group": "체르니 Op.139 (100 Progressive Studies)",
+    "level": 1,
+    "order": 2
+  },
+  {
+    "file": "czerny139/no02.musicxml",
+    "title": "No.2 (Allegretto)",
+    "group": "체르니 Op.139 (100 Progressive Studies)",
+    "level": 1,
+    "order": 2
+  },
+  {
+    "file": "czerny139/no03.musicxml",
+    "title": "No.3 (Moderato)",
+    "group": "체르니 Op.139 (100 Progressive Studies)",
+    "level": 1,
+    "order": 2
+  },
+  {
+    "file": "czerny139/no04.musicxml",
+    "title": "No.4 (Andantino)",
+    "group": "체르니 Op.139 (100 Progressive Studies)",
+    "level": 1,
+    "order": 2
+  },
+  {
+    "file": "czerny139/no05.musicxml",
+    "title": "No.5 (Allegretto)",
+    "group": "체르니 Op.139 (100 Progressive Studies)",
+    "level": 1,
+    "order": 2
+  },
+  {
+    "file": "czerny139/no06.musicxml",
+    "title": "No.6 (Allegro vivace)",
+    "group": "체르니 Op.139 (100 Progressive Studies)",
+    "level": 1,
+    "order": 2
+  },
+  {
+    "file": "czerny139/no07.musicxml",
+    "title": "No.7 (Allegretto)",
+    "group": "체르니 Op.139 (100 Progressive Studies)",
+    "level": 1,
+    "order": 2
+  },
+  {
+    "file": "czerny139/no08.musicxml",
+    "title": "No.8 (Allegretto con moto)",
+    "group": "체르니 Op.139 (100 Progressive Studies)",
+    "level": 1,
+    "order": 2
+  },
+  {
+    "file": "czerny139/no09.musicxml",
+    "title": "No.9 (Allegro)",
+    "group": "체르니 Op.139 (100 Progressive Studies)",
+    "level": 1,
+    "order": 2
+  },
+  {
+    "file": "czerny139/no10.musicxml",
+    "title": "No.10 (Allegro molto)",
+    "group": "체르니 Op.139 (100 Progressive Studies)",
+    "level": 1,
+    "order": 2
+  }
+]
