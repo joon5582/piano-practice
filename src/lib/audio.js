@@ -33,12 +33,36 @@ export const isAudioReady = () => !!(sampler && sampler.loaded);
 
 const name = (midi) => Tone.Frequency(midi, 'midi').toNote();
 
+// ---------- 앱이 내는 소리 기록 (마이크 인식이 반주·메트로놈을 연주로 착각하지 않게) ----------
+let appSounds = []; // { midi, from, to } — performance.now() 기준 ms
+const RELEASE_MS = 600;
+
+function markApp(midis, at, durSec) {
+  const now = performance.now();
+  const from = now + Math.max(0, at - Tone.immediate()) * 1000;
+  const to = from + durSec * 1000 + RELEASE_MS;
+  appSounds = appSounds.filter((s) => s.to > now - 1000);
+  midis.forEach((midi) => appSounds.push({ midi, from, to }));
+}
+
+/** 지금(ms) 앱이 내고 있는 음들 */
+export function appNotesAt(ms = performance.now()) {
+  const out = new Set();
+  for (const s of appSounds) if (ms >= s.from - 30 && ms <= s.to) out.add(s.midi);
+  return out;
+}
+
 export function noteOn(midi, velocity = 0.8) {
-  if (isAudioReady()) sampler.triggerAttack(name(midi), Tone.immediate(), velocity);
+  if (!isAudioReady()) return;
+  sampler.triggerAttack(name(midi), Tone.immediate(), velocity);
+  markApp([midi], Tone.immediate(), 3600); // 뗄 때(noteOff) 끝 시각을 다시 정함
 }
 
 export function noteOff(midi) {
-  if (isAudioReady()) sampler.triggerRelease(name(midi), Tone.immediate());
+  if (!isAudioReady()) return;
+  sampler.triggerRelease(name(midi), Tone.immediate());
+  const end = performance.now() + RELEASE_MS;
+  appSounds.forEach((s) => { if (s.midi === midi && s.to > end) s.to = end; });
 }
 
 /** 오디오 시계 기준 현재 시각(초) */
@@ -48,6 +72,7 @@ export const audioNow = () => Tone.immediate();
 export function playNotes(midis, durationSec, velocity = 0.7, time = Tone.immediate()) {
   if (!isAudioReady() || !midis.length) return;
   sampler.triggerAttackRelease(midis.map(name), Math.max(0.05, durationSec), time, velocity);
+  markApp(midis, time, Math.max(0.05, durationSec));
 }
 
 // ---------- 메트로놈 ----------
@@ -75,6 +100,7 @@ export async function startMetronome(bpm, beatsPerBar = 4, at) {
   loop = new Tone.Loop((time) => {
     const accent = beat % beatsPerBar === 0;
     click.triggerAttackRelease(accent ? 'A5' : 'E5', '32n', time, accent ? 1 : 0.55);
+    markApp([accent ? 81 : 76], time, 0.06);
     beat++;
   }, '4n').start(0);
   transport.start(at ?? '+0.05');
@@ -93,4 +119,6 @@ export function stopMetronome() {
 
 export function stopAll() {
   if (sampler) sampler.releaseAll();
+  const end = performance.now() + RELEASE_MS;
+  appSounds.forEach((s) => { if (s.to > end) s.to = end; });
 }

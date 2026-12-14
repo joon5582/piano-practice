@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Keyboard from './components/Keyboard.jsx';
 import { createOsmd, readScoreFile, notesAtCursor, cursorEnded, advanceCursor, colorNotes, clearNoteColors, wrongNotePosition, noteName } from './lib/score.js';
-import { initAudio, isAudioReady, noteOn, noteOff, playNotes, audioNow, stopAll, startMetronome, stopMetronome, setMetronomeTempo } from './lib/audio.js';
+import { initAudio, isAudioReady, noteOn, noteOff, playNotes, audioNow, stopAll, startMetronome, stopMetronome, setMetronomeTempo, appNotesAt } from './lib/audio.js';
 import { connectMidi } from './lib/midi.js';
+import { connectMic } from './lib/mic.js';
 
 // 컴퓨터 키보드로도 칠 수 있게 (MIDI 건반이 없을 때 테스트용): A=C4 ... ;=E5
 const PC_KEYS = { a: 60, w: 61, s: 62, e: 63, d: 64, f: 65, t: 66, g: 67, y: 68, h: 69, u: 70, j: 71, k: 72, o: 73, l: 74, p: 75, ';': 76 };
@@ -42,6 +43,12 @@ export default function App() {
   const [audioReady, setAudioReady] = useState(false);
   const [midiDevices, setMidiDevices] = useState(null); // null = 연결 전
   const [midiError, setMidiError] = useState('');
+  const [micOn, setMicOn] = useState(false);
+  const [micError, setMicError] = useState('');
+  const micStop = useRef(null);
+  const micPending = useRef(false);
+  const micGeneration = useRef(0);
+  const [micConnecting, setMicConnecting] = useState(false);
 
   const [pressed, setPressed] = useState(() => new Set());
   const [expected, setExpected] = useState(() => new Set());
@@ -248,9 +255,11 @@ export default function App() {
     }
   };
 
-  // ---------- 건반 입력 (MIDI / 화면 / 컴퓨터 키보드 공통) ----------
-  const handleNoteOn = useCallback((m, v = 0.8, fromMidi = false) => {
-    if (!fromMidi || live.current.echoMidi) noteOn(m, v);
+  // ---------- 건반 입력 (MIDI / 마이크 / 화면 / 컴퓨터 키보드 공통) ----------
+  // src: 'screen'(화면·컴퓨터 키보드) | 'midi' | 'mic'. 마이크는 피아노 소리가 이미 나므로 앱에서 다시 내지 않음
+  const sounds = (src) => src === 'screen' || (src === 'midi' && live.current.echoMidi);
+  const handleNoteOn = useCallback((m, v = 0.8, src = 'screen') => {
+    if (sounds(src)) noteOn(m, v);
     setPressed((p) => new Set(p).add(m));
     if (!osmdRef.current?.Sheet) return;
     if (live.current.mode !== 'learn') {
@@ -290,12 +299,12 @@ export default function App() {
       setWrong((w) => new Set(w).add(m));
       setTimeout(() => setWrong((w) => { const n = new Set(w); n.delete(m); return n; }), 450);
     }
-  }, [finish, setExpectedFromCursor, restart]);
+  }, [finish, setExpectedFromCursor, restart]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleNoteOff = useCallback((m, fromMidi = false) => {
-    if (!fromMidi || live.current.echoMidi) noteOff(m);
+  const handleNoteOff = useCallback((m, src = 'screen') => {
+    if (sounds(src)) noteOff(m);
     setPressed((p) => { const n = new Set(p); n.delete(m); return n; });
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 컴퓨터 키보드
   useEffect(() => {
@@ -319,14 +328,41 @@ export default function App() {
     await ensureAudio();
     try {
       await connectMidi({
-        onNoteOn: (n, v) => midiHandlers.current.onNoteOn(n, v, true),
-        onNoteOff: (n) => midiHandlers.current.onNoteOff(n, true),
+        onNoteOn: (n, v) => midiHandlers.current.onNoteOn(n, v, 'midi'),
+        onNoteOff: (n) => midiHandlers.current.onNoteOff(n, 'midi'),
         onDevices: setMidiDevices,
       });
     } catch (e) {
       setMidiError(e.message || 'MIDI 연결에 실패했어요.');
     }
   };
+
+  // 마이크 켜기/끄기
+  const onToggleMic = async () => {
+    if (micPending.current) return;
+    setMicError('');
+    if (micStop.current) { micStop.current(); micStop.current = null; setMicOn(false); return; }
+    micPending.current = true;
+    setMicConnecting(true);
+    const generation = micGeneration.current;
+    try {
+      const stop = await connectMic({
+        onNoteOn: (n, v) => midiHandlers.current.onNoteOn(n, v, 'mic'),
+        onNoteOff: (n) => midiHandlers.current.onNoteOff(n, 'mic'),
+        getExpected: () => (live.current.mode === 'learn' ? expectedRef.current : new Set()),
+        getAppNotes: () => appNotesAt(),
+      });
+      if (generation !== micGeneration.current) { stop(); return; }
+      micStop.current = stop;
+      setMicOn(true);
+    } catch (e) {
+      if (generation === micGeneration.current) setMicError(e.message || '마이크를 켜지 못했어요.');
+    } finally {
+      micPending.current = false;
+      if (generation === micGeneration.current) setMicConnecting(false);
+    }
+  };
+  useEffect(() => () => { micGeneration.current++; micStop.current?.(); micStop.current = null; }, []);
 
   // ---------- 듣기 모드 ----------
   function stopListening() {
@@ -433,6 +469,9 @@ export default function App() {
         <button className={`ib midi ${midiDevices?.length ? 'on' : ''}`} onClick={onConnectMidi} title={midiDevices?.length ? `연결됨: ${midiDevices.join(', ')} (다시 연결)` : 'MIDI 건반 연결'}>
           🎹{midiDevices?.length ? '' : ' 연결'}
         </button>
+        <button className={`ib midi ${micOn ? 'on' : ''}`} disabled={micConnecting} onClick={onToggleMic} title={micOn ? '마이크 끄기' : '마이크로 피아노 소리 인식 (스피커 소리가 섞이지 않게 이어폰 권장)'}>
+          🎤{micConnecting ? ' 연결 중…' : micOn ? '' : ' 마이크'}
+        </button>
         <details className="settings">
           <summary className="ib" title="설정">⚙</summary>
           <div className="menu">
@@ -447,9 +486,9 @@ export default function App() {
 
       {mode === 'learn' && loaded && <div className="progress"><i style={{ width: `${progress}%` }} /></div>}
 
-      {(loadError || midiError || (midiDevices && !midiDevices.length)) && (
+      {(loadError || midiError || micError || (midiDevices && !midiDevices.length && !micOn)) && (
         <div className="notice">
-          {loadError || midiError || 'MIDI 장치를 찾지 못했어요. 건반을 USB로 연결하고 전원을 켠 뒤 🎹를 다시 눌러주세요.'}
+          {loadError || midiError || micError || 'MIDI 장치를 찾지 못했어요. 건반을 USB로 연결하고 전원을 켠 뒤 🎹를 다시 눌러주세요.'}
         </div>
       )}
 
