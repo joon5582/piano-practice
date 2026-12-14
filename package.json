@@ -5,11 +5,17 @@
   "type": "module",
   "scripts": {
     "test": "node scripts/pitch-test.mjs",
+    "benchmark:piano": "node scripts/piano-benchmark.mjs",
+    "benchmark:neural": "node scripts/neural-benchmark.mjs",
+    "test:browser": "node scripts/browser-mic-test.mjs",
+    "predev": "node scripts/prepare-amt.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/prepare-amt.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fschuh/piano-transcription-engine": "github:fschuh/piano-transcription-engine#9b61d159a320109a5bbe508ac4fd9b6e1679dfd6",
     "opensheetmusicdisplay": "^1.8.9",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -17,6 +23,8 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "audio-decode": "^4.3.1",
+    "playwright": "^1.66.0",
     "vite": "^5.4.11"
   }
 }

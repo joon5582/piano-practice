@@ -1,0 +1,13 @@
+import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
+const require = createRequire(import.meta.url);
+const out = new URL('../public/amt/', import.meta.url);
+await fs.mkdir(out, { recursive: true });
+const model = await fs.readFile(require.resolve('@fschuh/piano-transcription-engine/assets/models/online_amt_streaming.onnx'));
+if (createHash('sha256').update(model).digest('hex') !== 'a77be8262d3742ce4d9e7d29146d8b17f5755650a7d2aee952bf5bf5ed190ac4') throw new Error('Unexpected piano model checksum');
+await fs.writeFile(new URL('piano.onnx', out), model);
+await fs.copyFile(new URL('../assets/piano-acoustic.json', import.meta.url), new URL('acoustic.json', out));
+await fs.copyFile(require.resolve('@fschuh/piano-transcription-engine/assets/models/online_amt.LICENSE.txt'), new URL('LICENSE.txt', out));
+await fs.copyFile(new URL('../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm', import.meta.url), new URL('runtime.wasm', out));
+console.log('Prepared verified piano model and WASM runtime');

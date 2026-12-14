@@ -350,7 +350,13 @@ export default function App() {
         onNoteOn: (n, v) => midiHandlers.current.onNoteOn(n, v, 'mic'),
         onNoteOff: (n) => midiHandlers.current.onNoteOff(n, 'mic'),
         getExpected: () => (live.current.mode === 'learn' ? expectedRef.current : new Set()),
-        getAppNotes: () => appNotesAt(),
+        getAppNotes: (at) => appNotesAt(at),
+        onNotes: (notes) => {
+          const wrongNotes = live.current.mode === 'learn' && !live.current.stats.done
+            ? notes.filter(n => !expectedRef.current.has(n)) : [];
+          for (const n of wrongNotes.length ? wrongNotes : notes) midiHandlers.current.onNoteOn(n, .7, 'mic');
+        },
+        onError: (message) => { setMicError(message); setMicOn(false); micStop.current = null; },
       });
       if (generation !== micGeneration.current) { stop(); return; }
       micStop.current = stop;
@@ -470,7 +476,7 @@ export default function App() {
           🎹{midiDevices?.length ? '' : ' 연결'}
         </button>
         <button className={`ib midi ${micOn ? 'on' : ''}`} disabled={micConnecting} onClick={onToggleMic} title={micOn ? '마이크 끄기' : '마이크로 피아노 소리 인식 (스피커 소리가 섞이지 않게 이어폰 권장)'}>
-          🎤{micConnecting ? ' 연결 중…' : micOn ? '' : ' 마이크'}
+          🎤{micConnecting ? ' AI 준비 중…' : micOn ? ' AI' : ' 마이크'}
         </button>
         <details className="settings">
           <summary className="ib" title="설정">⚙</summary>

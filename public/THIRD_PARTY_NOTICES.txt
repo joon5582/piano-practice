@@ -1,0 +1,13 @@
+Piano recognition model: jdasam/online_amt, Copyright (c) 2025 Dasaem Jeong, MIT.
+ONNX export and runtime integration: fschuh/piano-transcription-engine, MIT.
+The model's full license is included at amt/LICENSE.txt.
+https://github.com/jdasam/online_amt
+https://github.com/fschuh/piano-transcription-engine
+
+Acoustic confirmation templates are derived from Salamander Grand Piano V3
+by Alexander Holm, licensed under Creative Commons Attribution 3.0 Unported.
+Source: https://github.com/sfzinstruments/SalamanderGrandPiano
+MP3 conversion: https://tonejs.github.io/audio/salamander/
+License: https://creativecommons.org/licenses/by/3.0/
+Changes: mono sample extraction, resampling, decay envelope, short-window
+spectral analysis, whitening and normalization. No endorsement is implied.
