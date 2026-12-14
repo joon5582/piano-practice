@@ -75,6 +75,9 @@ export default function App() {
   useEffect(() => { try { localStorage.setItem('showKeyboard', showKeyboard ? '1' : '0'); } catch { /* 무시 */ } }, [showKeyboard]);
   const [zoom, setZoom] = useState(() => { try { return +localStorage.getItem('zoom') || 1; } catch { return 1; } });
   useEffect(() => { try { localStorage.setItem('zoom', String(zoom)); } catch { /* 무시 */ } }, [zoom]);
+  const [hideFingering, setHideFingering] = useState(() => { try { return localStorage.getItem('hideFingering') === '1'; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem('hideFingering', hideFingering ? '1' : '0'); } catch { /* 무시 */ } }, [hideFingering]);
+  live.current.hideFingering = hideFingering;
 
   // ---------- 메트로놈 ----------
   const [metronome, setMetronome] = useState(false);
@@ -220,7 +223,9 @@ export default function App() {
   useEffect(() => { if (loaded) restart(); }, [mode, hands, loaded, zoom]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- 악보 불러오기 ----------
+  const lastLoad = useRef(null); // 운지 표시를 바꿀 때 같은 악보를 다시 불러오려고
   const loadContent = useCallback(async (content, key, title) => {
+    lastLoad.current = [content, key, title];
     setLoadError('');
     setLoaded(false);
     stopListening();
@@ -229,6 +234,8 @@ export default function App() {
       const osmd = osmdRef.current;
       await osmd.load(content);
       osmd.zoom = zoom;
+      // OSMD는 불러온 직후 첫 render에서만 이 설정을 반영함 (다시 render해도 운지가 그대로 남음)
+      osmd.EngravingRules.RenderFingerings = !live.current.hideFingering;
       osmd.render();
       setScoreKey(key);
       setScoreTitle(title || osmd.Sheet?.TitleString || key);
@@ -240,6 +247,9 @@ export default function App() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 운지 표시를 바꾸면 지금 악보를 다시 불러옴 (처음부터 다시 시작)
+  useEffect(() => { if (lastLoad.current) loadContent(...lastLoad.current); }, [hideFingering]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openSample = (s) => loadContent(`${import.meta.env.BASE_URL}scores/${s.file}`, s.file, s.title);
 
@@ -485,6 +495,7 @@ export default function App() {
               <label><input type="checkbox" checked={accomp} onChange={(e) => setAccomp(e.target.checked)} /> 다른 손 자동 반주</label>
             )}
             <label><input type="checkbox" checked={showKeyboard} onChange={(e) => setShowKeyboard(e.target.checked)} /> 화면 건반 보기</label>
+            <label><input type="checkbox" checked={hideFingering} onChange={(e) => setHideFingering(e.target.checked)} /> 운지 번호 숨기기</label>
             <label title="건반 자체 스피커가 없을 때만 켜세요"><input type="checkbox" checked={echoMidi} onChange={(e) => setEchoMidi(e.target.checked)} /> 건반 연주를 컴퓨터로도 소리내기</label>
           </div>
         </details>
